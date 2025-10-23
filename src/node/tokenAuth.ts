@@ -21,11 +21,11 @@ export const tokenAuthMiddleware = (args: DefaultedArgs) => {
       }
 
       // 从查询参数或Authorization头获取token
-      // const tokenFromQuery = req.query.token as string | undefined
+      const tokenFromQuery = req.query.token as string | undefined
       const authHeader = req.headers.authorization
       const tokenFromHeader = authHeader && authHeader.startsWith("Bearer ") ? authHeader.substring(7) : null
 
-      const token = tokenFromHeader 
+      const token = tokenFromHeader || tokenFromQuery
       console.log("=== Token中间件调试 ===")
       console.log("请求路径:", req.path)
       console.log("原始URL:", req.originalUrl)
@@ -34,12 +34,10 @@ export const tokenAuthMiddleware = (args: DefaultedArgs) => {
 
       // 如果没有token，返回401错误
       if (token) {
-    // 先清除旧 Cookie
-res.clearCookie('token')
-// 再设置新 Cookie
-res.cookie('token', token, { 
-  /* 同上配置 */ 
-})
+        // 先清除旧 Cookie
+        res.clearCookie("token")
+        // 再设置新 Cookie
+        res.cookie("token", token)
       } else {
         logger.warn("请求未提供认证token")
         // throw new HttpError("请提供认证token", HttpCode.Unauthorized)
@@ -76,9 +74,12 @@ async function validateToken(token: any, args: DefaultedArgs, req: Request): Pro
     const tokenLocal = req.cookies.token
     console.log("------------------", tokenLocal)
     if (tokenLocal) {
-      const decoded = jwt.decode(tokenLocal)
+      // const decoded = jwt.decode(tokenLocal)
+      const decoded = jwt.verify(tokenLocal, 'auth-legacy-token')
+      console.log("验证签名成功:", decoded)
+
       const currentTime = Math.floor(Date.now() / 1000)
-      console.log("---------decoded---------", decoded.exp < currentTime)
+      console.log("---------decoded---------", decoded, decoded.exp > currentTime)
       if (decoded.exp > currentTime) {
         return true
       }
@@ -87,10 +88,7 @@ async function validateToken(token: any, args: DefaultedArgs, req: Request): Pro
 
     return false
   } catch (error) {
-    console.log(11111111111,error);
+    console.log(11111111111, error)
     return false
   }
 }
-
-
-
