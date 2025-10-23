@@ -21,11 +21,11 @@ export const tokenAuthMiddleware = (args: DefaultedArgs) => {
       }
 
       // 从查询参数或Authorization头获取token
-      const tokenFromQuery = req.query.token as string | undefined
+      // const tokenFromQuery = req.query.token as string | undefined
       const authHeader = req.headers.authorization
       const tokenFromHeader = authHeader && authHeader.startsWith("Bearer ") ? authHeader.substring(7) : null
 
-      const token = tokenFromHeader || tokenFromQuery
+      const token = tokenFromHeader 
       console.log("=== Token中间件调试 ===")
       console.log("请求路径:", req.path)
       console.log("原始URL:", req.originalUrl)
@@ -34,7 +34,12 @@ export const tokenAuthMiddleware = (args: DefaultedArgs) => {
 
       // 如果没有token，返回401错误
       if (token) {
-        res.cookie("token", token)
+    // 先清除旧 Cookie
+res.clearCookie('token')
+// 再设置新 Cookie
+res.cookie('token', token, { 
+  /* 同上配置 */ 
+})
       } else {
         logger.warn("请求未提供认证token")
         // throw new HttpError("请提供认证token", HttpCode.Unauthorized)
