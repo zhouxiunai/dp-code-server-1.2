@@ -1,5 +1,5 @@
 {
-  "name": "code-server",
+  "name": "dp-code-server",
   "license": "MIT",
   "version": "4.0.0",
   "description": "Run VS Code on a remote server.",
