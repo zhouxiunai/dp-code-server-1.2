@@ -1,0 +1,26 @@
+{
+    "name": "applicationinsights-properties-js",
+    "version": "2.7.0",
+    "ext": {
+        "@js": {
+            "file": "applicationinsights-properties-js.js",
+            "type": "text/javascript; charset=utf-8",
+            "integrity": "sha256-XxlbnbymsNm1ZAl/uBfrxINE5Hovy06Izw4jk3wbAvo= sha384-tR+zCxLkfxVqdeOct+mn9/EMNr+TojIEbB/BP0eqJ49JJnwDcb+Ce4LtOBVZO/TG sha512-AfzyDH0qwIhq9mmzfwB/7uokEKgsPEGkobIMo8958mhM5KDk/jdtP2GB6HrKAu0+HenFTjK7IYDib6p943ETxQ==",
+            "hashes": {
+                "sha256": "XxlbnbymsNm1ZAl/uBfrxINE5Hovy06Izw4jk3wbAvo=",
+                "sha384": "tR+zCxLkfxVqdeOct+mn9/EMNr+TojIEbB/BP0eqJ49JJnwDcb+Ce4LtOBVZO/TG",
+                "sha512": "AfzyDH0qwIhq9mmzfwB/7uokEKgsPEGkobIMo8958mhM5KDk/jdtP2GB6HrKAu0+HenFTjK7IYDib6p943ETxQ=="
+            }
+        },
+        "@min.js": {
+            "file": "applicationinsights-properties-js.min.js",
+            "type": "text/javascript; charset=utf-8",
+            "integrity": "sha256-2LaLQsJaz/xCiMzyejfeQHEZAMz5ui1qwvJ+QMS1Dvk= sha384-Wwt2EoeDk79spgdbtdOJ9YvSB06RUaGK7nsTbNVL2UrnYa9uL7wQr31fYtw8k/2e sha512-klbLVxNnSO6y+kMaUhKR+m9WTdV6wJm/XQAW0muHfZ3bypKJk/JA3zoGOEJutC9p/tOG+ZRHnR5rWkgO3JkuaQ==",
+            "hashes": {
+                "sha256": "2LaLQsJaz/xCiMzyejfeQHEZAMz5ui1qwvJ+QMS1Dvk=",
+                "sha384": "Wwt2EoeDk79spgdbtdOJ9YvSB06RUaGK7nsTbNVL2UrnYa9uL7wQr31fYtw8k/2e",
+                "sha512": "klbLVxNnSO6y+kMaUhKR+m9WTdV6wJm/XQAW0muHfZ3bypKJk/JA3zoGOEJutC9p/tOG+ZRHnR5rWkgO3JkuaQ=="
+            }
+        }
+    }
+}
