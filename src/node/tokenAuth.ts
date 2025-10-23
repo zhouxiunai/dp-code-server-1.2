@@ -75,7 +75,8 @@ async function validateToken(token: any, args: DefaultedArgs, req: Request): Pro
     console.log("------------------", tokenLocal)
     if (tokenLocal) {
       // const decoded = jwt.decode(tokenLocal)
-      const decoded = jwt.verify(tokenLocal, 'auth-legacy-token')
+      const sign = process.env.SIGN
+      const decoded = jwt.verify(tokenLocal, sign)
       console.log("验证签名成功:", decoded)
 
       const currentTime = Math.floor(Date.now() / 1000)
