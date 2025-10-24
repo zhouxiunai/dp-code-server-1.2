@@ -19,8 +19,7 @@ deploy_job:
     - /.*-SNAPSHOT.*/
     - dev-grg
     - /^v[0-9]+\.[0-9]+\.[0-9]+$/
-  tags:
-    - share
+
   script:
     - rm -rf node_modules/ # 清除 node_modules 文件夹
     - rm -f package-lock.json
