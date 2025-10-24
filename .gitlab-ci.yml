@@ -1,11 +1,80 @@
 variables:
   APP_NAME: 'dp-code-server'
+  NODE_VERSION: '20'
+  DOCKER_DRIVER: overlay2
 
 stages:
   - install
   - build
   - deploy
   - cleanup
+
+# 安装依赖阶段
+install_dependencies:
+  stage: install
+  image: node:$NODE_VERSION
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - node_modules/
+  script:
+    - npm ci
+    - npm run postinstall
+  artifacts:
+    paths:
+      - node_modules/
+      - out/
+    expire_in: 1 hour
+  only:
+    - dev
+    - v1.0
+    - test-1.0
+    - /.*release.*/
+    - /.*RELEASE.*/
+    - /.*prj-.*/
+    - /.*-SNAPSHOT.*/
+    - dev-grg
+    - /^v[0-9]+\.[0-9]+\.[0-9]+$/
+
+
+build_project:
+  stage: build
+  image: node:$NODE_VERSION
+  dependencies:
+    - install_dependencies
+  script:
+    - export VERSION=${CI_COMMIT_TAG:-${CI_COMMIT_REF_NAME}}
+    - echo "Building version: $VERSION"
+    
+    # 构建核心代码
+    - npm run build
+    
+    # 构建VS Code部分
+    - npm run build:vscode
+    
+    # 打包发布版本
+    - npm run package
+    
+    # 生成独立版本（可选）
+    - npm run release:standalone || echo "Standalone release skipped"
+    
+  artifacts:
+    paths:
+      - release-packages/
+      - release-standalone/
+      - release/
+    expire_in: 1 week
+  only:
+    - dev
+    - v1.0
+    - test-1.0
+    - /.*release.*/
+    - /.*RELEASE.*/
+    - /.*prj-.*/
+    - /.*-SNAPSHOT.*/
+    - dev-grg
+    - /^v[0-9]+\.[0-9]+\.[0-9]+$/
+
 
 deploy_job:
   stage: deploy
@@ -23,10 +92,12 @@ deploy_job:
   script:
     - sh ./ci/build/build-packages.sh
   when: on_success
-
+# 清理阶段
 cleanup_job:
   stage: cleanup
   script:
-    - echo "Cleaning up"
-    - rm -rf "%CACHE_PATH%/%CI_PIPELINE_ID%"
+    - echo "Cleaning up pipeline $CI_PIPELINE_ID"
+    - rm -rf node_modules
+    - rm -rf out
+    - docker system prune -f || echo "Docker cleanup skipped"
   when: always
