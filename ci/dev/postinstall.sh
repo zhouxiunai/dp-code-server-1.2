@@ -1,16 +1,4 @@
 #!/usr/bin/env bash
-set -e
-
-echo "Installing dependencies for $PWD"
-
-# 检查 yarn 是否存在，如果不存在则使用 npm
-if command -v yarn >/dev/null 2>&1; then
-    echo "Using yarn for installation"
-    yarn install
-else
-    echo "yarn not found, using npm instead"
-    npm install
-fi
 set -euo pipefail
 
 # Install dependencies in $1.
