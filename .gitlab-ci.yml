@@ -1,28 +1,32 @@
-# This file is a template, and might need editing before it works on your project.
-# Official framework image. Look for the different tagged releases at:
-# https://hub.docker.com/r/library/node/tags/
-image: node:latest
+variables:
+  APP_NAME: 'dp-code-server'
 
-# Pick zero or more services to be used on all builds.
-# Only needed when using a docker container to run your tests in.
-# Check out: http://docs.gitlab.com/ee/ci/docker/using_docker_images.html#what-is-a-service
-services:
-  - mysql:latest
-  - redis:latest
-  - postgres:latest
+stages:
+  - install
+  - build
+  - deploy
+  - cleanup
 
-# This folder is cached between builds
-# http://docs.gitlab.com/ee/ci/yaml/README.html#cache
-cache:
-  paths:
-    - node_modules/
+deploy_job:
+  stage: deploy
+  only:
+    - dev
+    - v1.0
+    - test-1.0
+    - /.*release.*/
+    - /.*RELEASE.*/
+    - /.*prj-.*/
+    - /.*-SNAPSHOT.*/
+    - dev-grg
+    - /^v[0-9]+\.[0-9]+\.[0-9]+$/
 
-test_async:
   script:
-    - npm install
-    - node ./specs/start.js ./specs/async.spec.js
+    - sh ./ci/build/build-packages.sh
+  when: on_success
 
-test_db:
+cleanup_job:
+  stage: cleanup
   script:
-    - npm install
-    - node ./specs/start.js ./specs/db-postgres.spec.js
+    - echo "Cleaning up"
+    - rm -rf "%CACHE_PATH%/%CI_PIPELINE_ID%"
+  when: always
