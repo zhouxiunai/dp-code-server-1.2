@@ -21,8 +21,14 @@ deploy_job:
     - dev-grg
     - /^v[0-9]+\.[0-9]+\.[0-9]+$/
   script:
-    - sudo npm install -g typescript
-    - bash ./ci/build/build-code-server.sh
+    # - sudo npm install -g typescript
+    # - bash ./ci/build/build-code-server.sh
+    # 安装 yarn
+    - sudo npm install -g yarn
+    - yarn install
+    - yarn build
+    - yarn build:vscode
+    - yarn release:standalone
     #- nvm use v16.20.2
     #- node -v
     #- npm install
