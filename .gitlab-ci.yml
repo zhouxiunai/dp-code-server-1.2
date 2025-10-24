@@ -8,7 +8,7 @@ stages:
   - cleanup
 
 deploy_job:
-  image: node:20.15.1 # 指定具体的 Node.js 版本
+  image: node:16.20.2 # 指定具体的 Node.js 版本
   stage: deploy
   only:
     - dev
@@ -23,7 +23,7 @@ deploy_job:
   script:
     # - sh ./ci/build/build-packages.sh
     - nvm list
-    - nvm use v20.15.1
+    - nvm use v16.20.2
     - node -v
     - npm install
     # 构建核心代码

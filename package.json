@@ -120,7 +120,7 @@
     "browser-ide"
   ],
   "engines": {
-    "node": "20"
+    "node": "16"
   },
   "jest": {
     "transform": {
