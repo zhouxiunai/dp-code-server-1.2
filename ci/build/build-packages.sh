@@ -25,7 +25,7 @@ main() {
 }
 
 release_archive() {
-  local release_name="code-server-$VERSION-$OS-$ARCH"
+  local release_name="code-server-"
   if [[ $OS == "linux" ]]; then
     tar -czf "release-packages/$release_name.tar.gz" --transform "s/^\.\/release-standalone/$release_name/" ./release-standalone
   else
