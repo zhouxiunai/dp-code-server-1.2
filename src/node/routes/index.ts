@@ -147,13 +147,13 @@ export const register = async (app: App, args: DefaultedArgs): Promise<Disposabl
   app.router.use("/healthz", health.router)
   app.wsRouter.use("/healthz", health.wsRouter.router)
 
-  if (args.auth === AuthType.Password) {
-    app.router.use("/login", login.router)
-    app.router.use("/logout", logout.router)
-  } else {
+  // if (args.auth === AuthType.Password) {
+  //   app.router.use("/login", login.router)
+  //   app.router.use("/logout", logout.router)
+  // } else {
     app.router.all("/login", (req, res) => redirect(req, res, "/", {}))
     app.router.all("/logout", (req, res) => redirect(req, res, "/", {}))
-  }
+  // }
 
   app.router.use("/update", update.router)
 
