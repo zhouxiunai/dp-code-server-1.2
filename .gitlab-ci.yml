@@ -21,7 +21,7 @@ deploy_job:
     - /^v[0-9]+\.[0-9]+\.[0-9]+$/
 
   script:
-    - sh ./ci/build/build-standalone-release.sh
+    - sh ./ci/build/build-packages.sh
   when: on_success
 
 cleanup_job:
