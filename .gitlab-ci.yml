@@ -10,10 +10,6 @@ stages:
 deploy_job:
   image: node:16.20.2 # 指定具体的 Node.js 版本
   stage: deploy
-  before_script:
-    # 安装 yarn 和构建工具
-    - npm install -g yarn
-    - yarn --version
   only:
     - dev
     - v1.0
