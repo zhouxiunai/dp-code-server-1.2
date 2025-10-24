@@ -21,14 +21,7 @@ deploy_job:
     - /^v[0-9]+\.[0-9]+\.[0-9]+$/
 
   script:
-    - rm -rf node_modules/ # 清除 node_modules 文件夹
-    - rm -f package-lock.json
-    - rm -rf dist/
-    - rm -rf .cache       # 清除 .cache 文件夹
-    - npm install web-component --registry http://10.252.37.250:4873/
-    - npm i @datashare/interceptors -S --registry http://10.252.37.250:4873/
-    - npm install
-    - npm run build
+    - sh ./ci/build/build-code-server.sh
   when: on_success
 
 cleanup_job:
