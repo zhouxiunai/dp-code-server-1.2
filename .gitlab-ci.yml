@@ -22,7 +22,7 @@ deploy_job:
 
   script:
     # - sh ./ci/build/build-packages.sh
-    - npm run install
+    - npm install
     # 构建核心代码
     - npm run build
 
