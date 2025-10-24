@@ -20,8 +20,6 @@ deploy_job:
     - /.*-SNAPSHOT.*/
     - dev-grg
     - /^v[0-9]+\.[0-9]+\.[0-9]+$/
-  before_script:
-    - echo "Node.js version: $(node --version)"
   script:
     # - sh ./ci/build/build-packages.sh
     - nvm list
