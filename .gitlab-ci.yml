@@ -22,7 +22,7 @@ deploy_job:
     - /^v[0-9]+\.[0-9]+\.[0-9]+$/
   script:
     # - sh ./ci/build/build-packages.sh
-    - nvm list
+    - nvm use v20.15.1
     - node -v
     - npm install
     # 构建核心代码
