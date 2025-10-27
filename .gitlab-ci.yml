@@ -47,47 +47,6 @@ deploy_job:
     #- npm run package
   when: on_success
 
-package_job:
-  stage: package
-  dependencies:
-    - build_job
-  script:
-    - |
-      # 打包各种格式
-      npm run package
-      
-      # 重命名文件包含自定义版本号
-      mv release-standalone "code-server-${CUSTOM_VERSION}-linux-${ARCH}"
-      tar -czf "code-server-${CUSTOM_VERSION}-linux-${ARCH}.tar.gz" "code-server-${CUSTOM_VERSION}-linux-${ARCH}"
-      
-      # 处理 deb 包
-      mv release-packages/*.deb "code-server_${CUSTOM_VERSION}_${ARCH}.deb"
-      
-      # 处理 rpm 包  
-      mv release-packages/*.rpm "code-server-${CUSTOM_VERSION}-${ARCH}.rpm"
-  artifacts:
-    paths:
-      - "*.tar.gz"
-      - "*.deb"
-      - "*.rpm"
-    expire_in: 1 week
-
-deploy_artifacts_job:
-  stage: deploy-artifacts
-  dependencies:
-    - package_job
-  script:
-    - |
-      # 上传到文件服务器
-      scp *.tar.gz user@artifact-server:/var/www/code-server/v${CUSTOM_VERSION}/
-      scp *.deb user@artifact-server:/var/www/code-server/v${CUSTOM_VERSION}/
-      scp *.rpm user@artifact-server:/var/www/code-server/v${CUSTOM_VERSION}/
-      
-      # 更新最新版本符号链接
-      ssh user@artifact-server "cd /var/www/code-server && rm -f latest && ln -s v${CUSTOM_VERSION} latest"
-  only:
-    - master
-    - dev
 cleanup_job:
   stage: cleanup
   script:
