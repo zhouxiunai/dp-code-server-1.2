@@ -23,3 +23,7 @@ test/test-results
 # Quilt's internal data.
 /.pc
 /patches/*.diff~
+
+# 忽略__MACOSX目录
+__MACOSX/
+

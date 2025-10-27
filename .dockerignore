@@ -1,3 +1,29 @@
+# Exclude everything by default
 **
-!release-packages
-!ci
+
+# Include necessary files for building
+!package.json
+!yarn.lock
+!tsconfig.json
+!src/
+!lib/
+!test/
+!patches/
+!ci/
+!release-packages/
+!.node-version
+!.eslintrc.yaml
+!.prettierrc.yaml
+!.gitmodules
+!.git/
+
+# Exclude development and build artifacts
+node_modules/
+dist/
+out/
+*.log
+.github/
+docs/
+*.md
+.vscode/
+__MACOSX/
