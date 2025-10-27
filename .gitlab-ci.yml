@@ -46,7 +46,7 @@ deploy_job:
     # 打包发布版本
     #- npm run package
   when: on_success
-  
+
 deploy_chinese_job:
   <<: *build_template
   stage: deploy-chinese
@@ -81,7 +81,7 @@ deploy_chinese_job:
     - dev
     - master
 
-    package_job:
+package_job:
   stage: package
   dependencies:
     - build_job
