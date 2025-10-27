@@ -29,7 +29,7 @@ deploy_job:
     
     - npm install yarn --prefix ./temp-yarn
     - export PATH="./temp-yarn/node_modules/.bin:$PATH"
-    - npm install --registry https://registry.npmjs.org/
+    - yarn install --registry https://registry.npmjs.org/
     - yarn install --frozen-lockfile
     - yarn build
     - yarn build:vscode
