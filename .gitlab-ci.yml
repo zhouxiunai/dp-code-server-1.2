@@ -24,10 +24,12 @@ deploy_job:
     # - sudo npm install -g typescript
     # - bash ./ci/build/build-code-server.sh
     # 安装 yarn
-    - npx -y yarn@latest install --frozen-lockfile
-    - npx -y yarn build
-    - npx -y yarn build:vscode
-    - npx -y yarn package
+    - npm install yarn --prefix ./temp-yarn
+    - export PATH="./temp-yarn/node_modules/.bin:$PATH"
+    - yarn install --frozen-lockfile
+    - yarn build
+    - yarn build:vscode
+    - yarn package
     #- nvm use v16.20.2
     #- node -v
     #- npm install
