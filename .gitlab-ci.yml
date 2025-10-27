@@ -24,14 +24,12 @@ deploy_job:
     # - sudo npm install -g typescript
     # - bash ./ci/build/build-code-server.sh
     # 安装 yarn
-     - npm config set prefix ~/.npm-global
-    - export PATH="$HOME/.npm-global/bin:$PATH"
     - npm install -g yarn
     - yarn --version
     - yarn install
     - yarn build
     - yarn build:vscode
-    - yarn release:standalone
+    - yarn release
     #- nvm use v16.20.2
     #- node -v
     #- npm install

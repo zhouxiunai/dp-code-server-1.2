@@ -77,10 +77,10 @@ async function validateToken(token: any, args: DefaultedArgs, req: Request): Pro
       // const decoded = jwt.decode(tokenLocal)
       const sign = process.env.SIGN || "auth-legacy-token"
       const decoded = jwt.verify(tokenLocal, sign)
-      console.log("验证签名成功:", decoded)
+      console.log("验证签名成功:", decoded,sign)
 
       const currentTime = Math.floor(Date.now() / 1000)
-      console.log("---------decoded---------", decoded, decoded.exp > currentTime)
+      console.log("---------decoded---------", decoded, )
       if (decoded.exp > currentTime) {
         return true
       }
