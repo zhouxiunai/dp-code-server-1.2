@@ -24,7 +24,7 @@ deploy_job:
     # - sudo npm install -g typescript
     # - bash ./ci/build/build-code-server.sh
     # 安装 yarn
-    - npm install -g yarn
+    - npm install -g yarn --unsafe-perm
     - yarn --version
     - yarn install
     - yarn build
