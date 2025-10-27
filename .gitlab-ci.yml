@@ -47,40 +47,6 @@ deploy_job:
     #- npm run package
   when: on_success
 
-deploy_chinese_job:
-  <<: *build_template
-  stage: deploy-chinese
-  dependencies:
-    - build_job
-  script:
-    - |
-      echo "部署汉化版本..."
-      
-      # 1. 安装中文语言包
-      ./release-standalone/bin/code-server \
-          --install-extension MS-CEINTL.vscode-language-pack-zh-hans \
-          --force
-      
-      # 2. 创建配置目录
-      mkdir -p ~/.config/code-server
-      
-      # 3. 生成汉化配置
-      cat > ~/.config/code-server/config.yaml << EOF
-      bind-addr: 0.0.0.0:8080
-      auth: password
-      password: ${CODE_SERVER_PASSWORD:-123456}
-      cert: false
-      locale: zh-CN
-      EOF
-      
-      # 4. 启动汉化版 code-server
-      nohup ./release-standalone/bin/code-server > /var/log/code-server.log 2>&1 &
-      
-      echo "汉化版 code-server 已启动"
-  only:
-    - dev
-    - master
-
 package_job:
   stage: package
   dependencies:
