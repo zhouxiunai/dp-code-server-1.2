@@ -4,7 +4,10 @@ import { HttpCode } from "../common/http"
 export const proxy = proxyServer.createProxyServer({})
 
 proxy.on("error", (error, _, res) => {
+  // res.writeHead(HttpCode.ServerError)
+  if ('writeHead' in res) {
   res.writeHead(HttpCode.ServerError)
+}
   res.end(error.message)
 })
 

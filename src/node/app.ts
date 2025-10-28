@@ -58,7 +58,7 @@ export const listen = async (server: http.Server, { host, port, socket, "socket-
  */
 export const createApp = async (args: DefaultedArgs): Promise<App> => {
   const router = express()
-  router.use(compression())
+  router.use(compression() as any)
 
   const server = args.cert
     ? httpolyglot.createServer(

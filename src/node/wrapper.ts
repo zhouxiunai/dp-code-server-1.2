@@ -234,7 +234,7 @@ export class ParentProcess extends Process {
     })
 
     const opts = {
-      size: "10M",
+      size: "10M" as const,
       maxFiles: 10,
     }
     this.logStdoutStream = rfs.createStream(path.join(paths.data, "coder-logs", "code-server-stdout.log"), opts)
