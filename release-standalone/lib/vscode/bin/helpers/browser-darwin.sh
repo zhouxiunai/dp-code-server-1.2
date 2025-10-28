@@ -17,7 +17,7 @@ ROOT="$(dirname "$(dirname "$VSROOT")")"
 
 APP_NAME="code-server"
 VERSION="1.73.0"
-COMMIT="6a2bc569a277e9d24c883de968f4f4f27503c057"
+COMMIT="234a424275fb120ef05ab9b1369fe4cb2db07f70"
 EXEC_NAME="code-server"
 CLI_SCRIPT="$VSROOT/out/server-cli.js"
 "${NODE_EXEC_PATH:-$ROOT/lib/node}" "$CLI_SCRIPT" "$APP_NAME" "$VERSION" "$COMMIT" "$EXEC_NAME" "--openExternal" "$@"

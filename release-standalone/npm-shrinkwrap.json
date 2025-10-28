@@ -402,31 +402,6 @@
         "@types/node": "*"
       }
     },
-    "node_modules/@types/compression/node_modules/@types/express": {
-      "version": "5.0.5",
-      "resolved": "https://registry.npmjs.org/@types/express/-/express-5.0.5.tgz",
-      "integrity": "sha512-LuIQOcb6UmnF7C1PCFmEU1u2hmiHL43fgFQX67sN3H4Z+0Yk0Neo++mFsBjhOAuLzvlQeqAAkeDOZrJs9rzumQ==",
-      "dev": true,
-      "license": "MIT",
-      "dependencies": {
-        "@types/body-parser": "*",
-        "@types/express-serve-static-core": "^5.0.0",
-        "@types/serve-static": "^1"
-      }
-    },
-    "node_modules/@types/compression/node_modules/@types/express-serve-static-core": {
-      "version": "5.1.0",
-      "resolved": "https://registry.npmjs.org/@types/express-serve-static-core/-/express-serve-static-core-5.1.0.tgz",
-      "integrity": "sha512-jnHMsrd0Mwa9Cf4IdOzbz543y4XJepXrbia2T4b6+spXC2We3t1y6K44D3mR8XMFSXMCf3/l7rCgddfx7UNVBA==",
-      "dev": true,
-      "license": "MIT",
-      "dependencies": {
-        "@types/node": "*",
-        "@types/qs": "*",
-        "@types/range-parser": "*",
-        "@types/send": "*"
-      }
-    },
     "node_modules/@types/connect": {
       "version": "3.4.38",
       "resolved": "https://registry.npmjs.org/@types/connect/-/connect-3.4.38.tgz",
@@ -7873,31 +7848,6 @@
       "requires": {
         "@types/express": "*",
         "@types/node": "*"
-      },
-      "dependencies": {
-        "@types/express": {
-          "version": "5.0.5",
-          "resolved": "https://registry.npmjs.org/@types/express/-/express-5.0.5.tgz",
-          "integrity": "sha512-LuIQOcb6UmnF7C1PCFmEU1u2hmiHL43fgFQX67sN3H4Z+0Yk0Neo++mFsBjhOAuLzvlQeqAAkeDOZrJs9rzumQ==",
-          "dev": true,
-          "requires": {
-            "@types/body-parser": "*",
-            "@types/express-serve-static-core": "^5.0.0",
-            "@types/serve-static": "^1"
-          }
-        },
-        "@types/express-serve-static-core": {
-          "version": "5.1.0",
-          "resolved": "https://registry.npmjs.org/@types/express-serve-static-core/-/express-serve-static-core-5.1.0.tgz",
-          "integrity": "sha512-jnHMsrd0Mwa9Cf4IdOzbz543y4XJepXrbia2T4b6+spXC2We3t1y6K44D3mR8XMFSXMCf3/l7rCgddfx7UNVBA==",
-          "dev": true,
-          "requires": {
-            "@types/node": "*",
-            "@types/qs": "*",
-            "@types/range-parser": "*",
-            "@types/send": "*"
-          }
-        }
       }
     },
     "@types/connect": {
