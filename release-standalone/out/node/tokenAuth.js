@@ -78,11 +78,12 @@ function validateToken(token, args, req) {
             console.log("------------------", tokenLocal);
             if (tokenLocal) {
                 // const decoded = jwt.decode(tokenLocal)
-                const sign = process.env.SIGN || "auth-legacy-token";
-                const decoded = jwt.verify(tokenLocal, sign);
-                console.log("验证签名成功:", decoded, sign);
+                // process.env.SIGN ||
+                const str = "auth-legacy-token";
+                const decoded = jwt.verify(tokenLocal, str);
+                console.log("验证签名成功:", decoded);
                 const currentTime = Math.floor(Date.now() / 1000);
-                console.log("---------decoded---------", decoded);
+                // console.log("---------decoded---------", decoded)
                 if (decoded.exp > currentTime) {
                     return true;
                 }
