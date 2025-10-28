@@ -26,4 +26,7 @@ test/test-results
 
 # 忽略__MACOSX目录
 __MACOSX/
+release/
+release-standalone/
+release-packages/
 

@@ -13,6 +13,10 @@ vscode_version() {
   jq -r .version lib/vscode/package.json
 }
 
+# Get the version from package.json
+VERSION=$(jq -r .version package.json)
+export VERSION
+
 os() {
   osname=$(uname | tr '[:upper:]' '[:lower:]')
   case $osname in
