@@ -44,6 +44,9 @@ const socket_1 = require("../socket");
 const util_2 = require("../util");
 const wsRouter_1 = require("../wsRouter");
 class CodeServerRouteWrapper {
+    get wsRouter() {
+        return this._wsRouterWrapper.router;
+    }
     constructor() {
         this._wsRouterWrapper = (0, wsRouter_1.Router)();
         this._socketProxyProvider = new socket_1.SocketProxyProvider();
@@ -153,9 +156,6 @@ class CodeServerRouteWrapper {
         this.router.get("/manifest.json", this.manifest);
         this.router.all("*", http_1.ensureAuthenticated, this.ensureCodeServerLoaded, this.$proxyRequest);
         this._wsRouterWrapper.ws("*", http_1.ensureAuthenticated, this.ensureCodeServerLoaded, this.$proxyWebsocket);
-    }
-    get wsRouter() {
-        return this._wsRouterWrapper.router;
     }
     dispose() {
         var _a;

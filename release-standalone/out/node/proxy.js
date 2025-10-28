@@ -8,7 +8,10 @@ const http_proxy_1 = __importDefault(require("http-proxy"));
 const http_1 = require("../common/http");
 exports.proxy = http_proxy_1.default.createProxyServer({});
 exports.proxy.on("error", (error, _, res) => {
-    res.writeHead(http_1.HttpCode.ServerError);
+    // res.writeHead(HttpCode.ServerError)
+    if ('writeHead' in res) {
+        res.writeHead(http_1.HttpCode.ServerError);
+    }
     res.end(error.message);
 });
 // Intercept the response to rewrite absolute redirects against the base path.

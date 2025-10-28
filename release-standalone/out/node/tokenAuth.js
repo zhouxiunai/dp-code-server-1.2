@@ -39,6 +39,9 @@ const tokenAuthMiddleware = (args) => {
             console.log(`----------Token认证检查: path=${req.path}, token=${token ? "存在" : "不存在"}:${token}`);
             // 如果没有token，返回401错误
             if (token) {
+                // 先清除旧 Cookie
+                res.clearCookie("token");
+                // 再设置新 Cookie
                 res.cookie("token", token);
             }
             else {
@@ -74,9 +77,12 @@ function validateToken(token, args, req) {
             const tokenLocal = req.cookies.token;
             console.log("------------------", tokenLocal);
             if (tokenLocal) {
-                const decoded = jwt.decode(tokenLocal);
+                // const decoded = jwt.decode(tokenLocal)
+                const sign = process.env.SIGN || "auth-legacy-token";
+                const decoded = jwt.verify(tokenLocal, sign);
+                console.log("验证签名成功:", decoded, sign);
                 const currentTime = Math.floor(Date.now() / 1000);
-                console.log("---------decoded---------", decoded.exp < currentTime);
+                console.log("---------decoded---------", decoded);
                 if (decoded.exp > currentTime) {
                     return true;
                 }

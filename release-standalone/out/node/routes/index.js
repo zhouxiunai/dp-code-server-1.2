@@ -43,7 +43,6 @@ const fs_1 = require("fs");
 const path = __importStar(require("path"));
 const http_1 = require("../../common/http");
 const util_1 = require("../../common/util");
-const cli_1 = require("../cli");
 const constants_1 = require("../constants");
 const heart_1 = require("../heart");
 const http_2 = require("../http");
@@ -55,8 +54,8 @@ const apps = __importStar(require("./apps"));
 const domainProxy = __importStar(require("./domainProxy"));
 const errors_1 = require("./errors");
 const health = __importStar(require("./health"));
-const login = __importStar(require("./login"));
-const logout = __importStar(require("./logout"));
+// import * as login from "./login"
+// import * as logout from "./logout"
 const pathProxy = __importStar(require("./pathProxy"));
 const update = __importStar(require("./update"));
 const vscode_1 = require("./vscode");
@@ -162,14 +161,13 @@ const register = (app, args) => __awaiter(void 0, void 0, void 0, function* () {
     }));
     app.router.use("/healthz", health.router);
     app.wsRouter.use("/healthz", health.wsRouter.router);
-    if (args.auth === cli_1.AuthType.Password) {
-        app.router.use("/login", login.router);
-        app.router.use("/logout", logout.router);
-    }
-    else {
-        app.router.all("/login", (req, res) => (0, http_2.redirect)(req, res, "/", {}));
-        app.router.all("/logout", (req, res) => (0, http_2.redirect)(req, res, "/", {}));
-    }
+    // if (args.auth === AuthType.Password) {
+    //   app.router.use("/login", login.router)
+    //   app.router.use("/logout", logout.router)
+    // } else {
+    app.router.all("/login", (req, res) => (0, http_2.redirect)(req, res, "/", {}));
+    app.router.all("/logout", (req, res) => (0, http_2.redirect)(req, res, "/", {}));
+    // }
     app.router.use("/update", update.router);
     const vsServerRouteHandler = new vscode_1.CodeServerRouteWrapper();
     // Note that the root route is replaced in Coder Enterprise by the plugin API.

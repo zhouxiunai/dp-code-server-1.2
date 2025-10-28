@@ -1,1 +1,0 @@
-browser-darwin.sh

@@ -1,5 +1,5 @@
 {
-  "name": "code-server",
+  "name": "dp-code-server",
   "license": "MIT",
   "version": "4.0.0",
   "description": "Run VS Code on a remote server.",
@@ -95,7 +95,7 @@
     "http-proxy": "^1.18.0",
     "httpolyglot": "^0.1.2",
     "js-yaml": "^4.0.0",
-    "jsonwebtoken": "^8.5.1",
+    "jsonwebtoken": "^9.0.2",
     "limiter": "^1.1.5",
     "pem": "^1.14.2",
     "proxy-agent": "^5.0.0",
@@ -166,5 +166,5 @@
     },
     "globalSetup": "<rootDir>/test/utils/globalUnitSetup.ts"
   },
-  "commit": "750ed49239b3925f5863d3de85ce21f9ad01ba6f"
+  "commit": "578731996fe9c8ada1f6b9646e7eeb99d52b1b93"
 }
