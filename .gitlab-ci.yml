@@ -24,6 +24,7 @@ deploy_job:
     # - sudo npm install -g typescript
     # - bash ./ci/build/build-code-server.sh
     # 安装 yarn
+    - whoami
     - node -v
     - yarn install --frozen-lockfile --registry https://registry.npmjs.org/
     - yarn build
