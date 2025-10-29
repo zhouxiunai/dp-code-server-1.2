@@ -1,4 +1,4 @@
-image: code-server-builder:1.0.0 # 指定构建镜像
+image: code-server-builder:1.0.0 #指定构建镜像
 
 variables:
   APP_NAME: "dp-code-server"
