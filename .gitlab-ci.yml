@@ -23,8 +23,6 @@ deploy_job:
   before_script:
     - echo "Switching to specific user"
     - whoami  # 显示当前用户
-    - sudo usermod -aG sudo coder  # 将 specificuser 添加到 sudo 组
-    - su - coder -c 'echo Hello World'
   script:
     # - sudo npm install -g typescript
     # - bash ./ci/build/build-code-server.sh
