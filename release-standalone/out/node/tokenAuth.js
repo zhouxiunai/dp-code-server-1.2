@@ -12,6 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.tokenAuthMiddleware = void 0;
 const logger_1 = require("@coder/logger");
 const http_1 = require("../common/http");
+const tokenStore = new Map();
 /**
  * Token认证中间件
  */
@@ -32,24 +33,21 @@ const tokenAuthMiddleware = (args) => {
             const authHeader = req.headers.authorization;
             const tokenFromHeader = authHeader && authHeader.startsWith("Bearer ") ? authHeader.substring(7) : null;
             const token = tokenFromHeader || tokenFromQuery;
-            console.log("=== Token中间件调试 ===");
-            console.log("请求路径:", req.path);
-            console.log("原始URL:", req.originalUrl);
-            console.log("完整URL:", `${req.protocol}://${req.get("host")}${req.originalUrl}`);
             console.log(`----------Token认证检查: path=${req.path}, token=${token ? "存在" : "不存在"}:${token}`);
-            // 如果没有token，返回401错误
+            // 生成session ID
+            const sessionId = req.ip || req.headers["user-agent"] || "default";
             if (token) {
-                // 先清除旧 Cookie
-                res.clearCookie("token");
-                // 再设置新 Cookie
-                res.cookie("token", token);
+                // 存储到内存中
+                tokenStore.set(sessionId, {
+                    token,
+                    expiry: Date.now() + 24 * 60 * 60 * 1000, // 24小时
+                });
             }
-            else {
-                logger_1.logger.warn("请求未提供认证token");
-                // throw new HttpError("请提供认证token", HttpCode.Unauthorized)
-            }
+            // 从内存中获取token进行验证
+            const sessionToken = tokenStore.get(sessionId);
+            const finalToken = token || (sessionToken ? sessionToken.token : null);
             // 验证token有效性
-            const isValid = yield validateToken(token, args, req);
+            const isValid = yield validateToken(finalToken, args, req);
             if (!isValid) {
                 logger_1.logger.warn("无效的认证token");
                 throw new http_1.HttpError("无效的认证,请重新获取调试地址", http_1.HttpCode.Unauthorized);
@@ -73,14 +71,16 @@ exports.tokenAuthMiddleware = tokenAuthMiddleware;
 function validateToken(token, args, req) {
     return __awaiter(this, void 0, void 0, function* () {
         try {
-            const jwt = require("jsonwebtoken");
-            const tokenLocal = req.cookies.token;
-            console.log("------------------", tokenLocal);
-            if (tokenLocal) {
+            // let tokenLocal: any = req.cookies.token
+            if (!token)
+                return false;
+            console.log("------------------", token);
+            const str = "auth-legacy-token";
+            if (token) {
                 // const decoded = jwt.decode(tokenLocal)
                 // process.env.SIGN ||
-                const str = "auth-legacy-token";
-                const decoded = jwt.verify(tokenLocal, str);
+                const jwt = require("jsonwebtoken");
+                const decoded = jwt.verify(token, str);
                 console.log("验证签名成功:", decoded);
                 const currentTime = Math.floor(Date.now() / 1000);
                 // console.log("---------decoded---------", decoded)
@@ -92,7 +92,6 @@ function validateToken(token, args, req) {
             return false;
         }
         catch (error) {
-            console.log(11111111111, error);
             return false;
         }
     });

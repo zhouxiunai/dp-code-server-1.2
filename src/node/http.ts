@@ -80,7 +80,6 @@ export const ensureAuthenticated = async (
     console.log("——————————————————检查根路径的 token")
     const token = req.query.token
     console.log("***********根路径 token:", token)
-    // ... token 验证逻辑 ...
   }
   const isAuthenticated = await authenticated(req)
   if (!isAuthenticated) {
@@ -95,7 +94,6 @@ export const ensureAuthenticated = async (
  * Return true if authenticated via cookies.
  */
 export const authenticated = async (req: express.Request): Promise<boolean> => {
-
   switch (req.args.auth) {
     case AuthType.None: {
       return true

@@ -70,7 +70,6 @@ const ensureAuthenticated = (req, _, next) => __awaiter(void 0, void 0, void 0, 
         console.log("——————————————————检查根路径的 token");
         const token = req.query.token;
         console.log("***********根路径 token:", token);
-        // ... token 验证逻辑 ...
     }
     const isAuthenticated = yield (0, exports.authenticated)(req);
     if (!isAuthenticated) {
