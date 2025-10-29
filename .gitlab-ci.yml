@@ -8,7 +8,7 @@ stages:
   - cleanup
 
 deploy_job:
-  image: node:16.20.2 # 指定具体的 Node.js 版本
+  image: code-server-builder:1.0.0 # 指定构建镜像
   stage: deploy
   only:
     - dev
@@ -24,13 +24,12 @@ deploy_job:
     # - sudo npm install -g typescript
     # - bash ./ci/build/build-code-server.sh
     # 安装 yarn
-    - nvm use v16.20.2
     - node -v
-    - npm install yarn --prefix ./temp-yarn
-    - export PATH="./temp-yarn/node_modules/.bin:$PATH"
     - yarn install --frozen-lockfile --registry https://registry.npmjs.org/
     - yarn build
     - yarn build:vscode
+    - yarn release
+    - yarn release:standalone
     - yarn package
     #- nvm use v16.20.2
     #- node -v
