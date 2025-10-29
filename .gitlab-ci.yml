@@ -8,7 +8,7 @@ stages:
   - cleanup
 
 deploy_job:
-  image: code-server-builder:1.0.0 # 指定构建镜像
+  image: aa:1.0.0 # 指定构建镜像
   stage: deploy
   only:
     - dev
