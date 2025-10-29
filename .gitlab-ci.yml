@@ -3,6 +3,34 @@ image: code-server-builder:1.0.0 #指定构建镜像
 variables:
   APP_NAME: "dp-code-server"
   DOCKER_PULL_POLICY: "if-not-present"
+  # 缓存相关变量
+  YARN_CACHE_FOLDER: ".yarn-cache"
+  NODE_MODULES_CACHE_KEY: "node-modules-v1"
+
+# 定义全局缓存配置
+.cache_template: &cache_template
+  cache:
+    key: 
+      files:
+        - yarn.lock
+        - package.json
+    paths:
+      - node_modules/
+      - .yarn-cache/
+      - lib/vscode/node_modules/
+    policy: pull-push
+
+.cache_pull_template: &cache_pull_template
+  cache:
+    key: 
+      files:
+        - yarn.lock
+        - package.json
+    paths:
+      - node_modules/
+      - .yarn-cache/
+      - lib/vscode/node_modules/
+    policy: pull
 
 stages:
   - install
@@ -10,8 +38,10 @@ stages:
   - deploy
   - cleanup
 
-deploy_job:
-  stage: deploy
+# 依赖安装阶段
+install_job:
+  stage: install
+  <<: *cache_template
   only:
     - dev
     - v1.0
@@ -23,13 +53,48 @@ deploy_job:
     - dev-grg
     - /^v[0-9]+\.[0-9]+\.[0-9]+$/
   before_script:
-    - echo "Switching to specific user"
-    - whoami  # 显示当前用户
-  script:
-    - echo $SHELL
+    - echo "Installing dependencies"
     - whoami
     - node -v
-    - yarn install --frozen-lockfile --registry https://registry.npmmirror.com/	
+    - yarn -v
+    # 设置 yarn 缓存目录
+    - yarn config set cache-folder $YARN_CACHE_FOLDER
+  script:
+    - echo "Installing dependencies with cache optimization"
+    # 使用 --prefer-offline 优先使用缓存
+    - yarn install --frozen-lockfile --prefer-offline --registry https://registry.npmmirror.com/
+  artifacts:
+    paths:
+      - node_modules/
+      - lib/vscode/node_modules/
+    expire_in: 1 hour
+    when: on_success
+
+# 构建和部署阶段
+deploy_job:
+  stage: deploy
+  <<: *cache_pull_template
+  dependencies:
+    - install_job
+  only:
+    - dev
+    - v1.0
+    - test-1.0
+    - /.*release.*/
+    - /.*RELEASE.*/
+    - /.*prj-.*/
+    - /.*-SNAPSHOT.*/
+    - dev-grg
+    - /^v[0-9]+\.[0-9]+\.[0-9]+$/
+  before_script:
+    - echo "Starting build and deploy process"
+    - whoami
+    - node -v
+    # 设置 yarn 缓存目录
+    - yarn config set cache-folder $YARN_CACHE_FOLDER
+  script:
+    - echo $SHELL
+    - echo "Building application"
     - yarn build
     - yarn build:vscode
     - yarn release
