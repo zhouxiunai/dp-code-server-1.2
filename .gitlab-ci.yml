@@ -29,23 +29,19 @@ deploy_job:
     - echo $SHELL
     - whoami
     - node -v
-    - yarn install --frozen-lockfile --registry https://registry.npmjs.org/
+    - yarn install --frozen-lockfile --registry https://registry.npmmirror.com/	
     - yarn build
     - yarn build:vscode
     - yarn release
     - yarn release:standalone
     - yarn package
-    #- nvm use v16.20.2
-    #- node -v
-    #- npm install
-    # 构建核心代码
-    #- npm run build
-
-    # 构建VS Code部分
-    #- npm run build:vscode
-
-    # 打包发布版本
-    #- npm run package
+  artifacts:
+    name: "${APP_NAME}-${CI_COMMIT_REF_NAME}-${CI_COMMIT_SHORT_SHA}"
+    paths:
+      - release-packages/
+      - release-gcp/
+    expire_in: 30 days
+    when: on_success
   when: on_success
 
 cleanup_job:
