@@ -62,7 +62,7 @@ install_job:
   script:
     - echo "Installing dependencies with cache optimization"
     # 使用 --prefer-offline 优先使用缓存
-    - yarn install --frozen-lockfile --prefer-offline --registry https://registry.npmmirror.com/
+    - yarn install --frozen-lockfile --prefer-offline --registry http://10.252.37.250:4873/
   artifacts:
     paths:
       - node_modules/
