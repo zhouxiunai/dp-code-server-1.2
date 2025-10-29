@@ -24,9 +24,7 @@ deploy_job:
     - echo "Switching to specific user"
     - whoami  # 显示当前用户
   script:
-    # - sudo npm install -g typescript
-    # - bash ./ci/build/build-code-server.sh
-    # 安装 yarn
+    - echo $SHELL
     - whoami
     - node -v
     - yarn install --frozen-lockfile --registry https://registry.npmjs.org/
