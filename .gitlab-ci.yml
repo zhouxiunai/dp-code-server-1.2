@@ -59,6 +59,7 @@ install_job:
     - yarn -v
     # 设置 yarn 缓存目录
     - yarn config set cache-folder $YARN_CACHE_FOLDER
+    - yarn config set ignore-engines true
   script:
     - echo "Installing dependencies with cache optimization"
     - yarn config set ignore-engines true
@@ -94,6 +95,7 @@ deploy_job:
     - node -v
     # 设置 yarn 缓存目录
     - yarn config set cache-folder $YARN_CACHE_FOLDER
+    - yarn config set ignore-engines true
   script:
     - echo $SHELL
     - echo "Building application"
