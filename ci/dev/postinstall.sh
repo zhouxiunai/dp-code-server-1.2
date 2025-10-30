@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+###
+ # @Author: zxnai zxnai@grgbanking.com
+ # @Date: 2025-10-24 16:09:42
+ # @LastEditors: zxnai zxnai@grgbanking.com
+ # @LastEditTime: 2025-10-30 16:53:54
+ # @FilePath: /dp-code-server/ci/dev/postinstall.sh
+ # @Description: 
+ # 
+ # Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
+### 
 set -euo pipefail
 
 # Install dependencies in $1.
@@ -27,8 +37,8 @@ main() {
   cd "$(dirname "$0")/../.."
   source ./ci/lib.sh
 
-  install-deps test
-  install-deps test/e2e/extensions/test-extension
+  # install-deps test
+  # install-deps test/e2e/extensions/test-extension
   # We don't need these when running the integration tests
   # so you can pass SKIP_SUBMODULE_DEPS
   if [[ ! ${SKIP_SUBMODULE_DEPS-} ]]; then
