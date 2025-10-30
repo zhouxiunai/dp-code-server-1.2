@@ -62,8 +62,9 @@ install_job:
   script:
     - echo "Installing dependencies with cache optimization"
     - yarn config set ignore-engines true
+    - yarn config set registry https://registry.npmmirror.com
     # 使用 --prefer-offline 优先使用缓存
-    - yarn install --verbose  --prefer-offline --registry http://10.252.37.250:4873/
+    - yarn install --verbose --frozen-lockfile --prefer-offline --registry http://10.252.37.250:4873/
   artifacts:
     paths:
       - node_modules/
