@@ -142,7 +142,7 @@ abstract class Process {
     if (error && typeof error !== "number") {
       this.processExit(typeof error.code === "number" ? error.code : 1)
     } else {
-      this.processExit(error)
+      this.processExit(error as any)
     }
   }
 }
@@ -246,7 +246,7 @@ export class ParentProcess extends Process {
     })
 
     const opts = {
-      size: "10M",
+      size: "10M" as const,
       maxFiles: 10,
       path: path.join(paths.data, "coder-logs"),
     }
