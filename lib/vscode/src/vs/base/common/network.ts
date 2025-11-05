@@ -166,7 +166,7 @@ export function matchesSomeScheme(target: URI | string, ...schemes: string[]): b
 }
 
 export const connectionTokenCookieName = 'vscode-tkn';
-export const connectionTokenQueryName = 'token';
+export const connectionTokenQueryName = 'tkn';
 
 class RemoteAuthoritiesImpl {
 	private readonly _hosts: { [authority: string]: string | undefined } = Object.create(null);
@@ -226,7 +226,8 @@ class RemoteAuthoritiesImpl {
 		const port = this._ports[authority];
 		const connectionToken = this._connectionTokens[authority];
 		let query = `path=${encodeURIComponent(uri.path)}`;
-		if (typeof connectionToken === 'string') {
+		if (typeof connectionToken === 'string') { 
+			
 			query += `&${connectionTokenQueryName}=${encodeURIComponent(connectionToken)}`;
 		}
 		return URI.from({

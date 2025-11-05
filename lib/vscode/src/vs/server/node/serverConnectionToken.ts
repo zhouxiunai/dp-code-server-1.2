@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as cookie from 'cookie';
+// import * as cookie from 'cookie';
 import * as fs from 'fs';
 import * as http from 'http';
 import * as url from 'url';
 import * as path from '../../base/common/path.js';
 import { generateUuid } from '../../base/common/uuid.js';
-import { connectionTokenCookieName, connectionTokenQueryName } from '../../base/common/network.js';
+// import { connectionTokenCookieName, connectionTokenQueryName } from '../../base/common/network.js';
 import { ServerParsedArgs } from './serverEnvironmentService.js';
 import { Promises } from '../../base/node/pfs.js';
 import jwt from 'jsonwebtoken'
@@ -33,15 +33,37 @@ export class NoneServerConnectionToken {
 export class MandatoryServerConnectionToken {
 	public readonly type = ServerConnectionTokenType.Mandatory;
 
-	constructor(public readonly value: string) {
+	constructor(public value: string) {
 	}
-
-	public validate(connectionToken: any): boolean {
+public validate(connectionToken: any,req:any): boolean {
 		// return (connectionToken === this.value);
-	 if(!connectionToken){
+		if(req){
+					// 从内存中获取token进行验证
+		const sessionId =  req.headers["user-agent"] || "default"
+      const sessionToken = tokenStore.get(sessionId)
+      const finalToken = (sessionToken ? sessionToken.token : null)
+	 if(!finalToken){
  		return false
 	 }
+	//  console.log(454545454,finalToken);
+	 
 		try {
+		// const jwt = require("jsonwebtoken")
+			const str = "auth-legacy-token" 
+      		const decoded = jwt.verify(finalToken, str)  as any
+      		const currentTime = Math.floor(Date.now() / 1000) 
+      		if (decoded.exp > currentTime) {
+        		return true
+      		}
+      		return false
+		} catch (error) {
+		console.log(error);
+		return false
+		}
+		
+		}else{
+				try {
+					console.log(666666,connectionToken);
 		// const jwt = require("jsonwebtoken")
 			const str = "auth-legacy-token" 
       		const decoded = jwt.verify(connectionToken, str)  as any
@@ -54,8 +76,8 @@ export class MandatoryServerConnectionToken {
 		console.log(error);
 		return false
 		}
-		
-	}
+		}
+}
 }
 
 export type ServerConnectionToken = NoneServerConnectionToken | MandatoryServerConnectionToken;
@@ -141,7 +163,6 @@ export async function determineServerConnectionToken(args: ServerParsedArgs): Pr
     const readOrGenerateConnectionToken = async () => {
         // JWT 密钥
         const jwtSecret = "auth-legacy-token";
-        
         if (!args['user-data-dir']) {
             // 没有存储位置，生成临时 JWT
             const payload = {
@@ -198,8 +219,9 @@ export function validateURLToken(req: http.IncomingMessage, connectionToken: Ser
     }
 
     const parsedUrl = url.parse(req.url, true);
-    const token = parsedUrl.query[connectionTokenQueryName] as any;
+    const token = parsedUrl.query.token as any;
     
+	
 	const sessionId =  req.headers["user-agent"] || "default"
 	 if (token) {
         // 存储到内存中
@@ -208,7 +230,6 @@ export function validateURLToken(req: http.IncomingMessage, connectionToken: Ser
           expiry: Date.now() + 24 * 60 * 60 * 1000, // 24小时
         })
       }
-
       // 从内存中获取token进行验证
       const sessionToken = tokenStore.get(sessionId)
       const finalToken = token || (sessionToken ? sessionToken.token : null)
@@ -222,12 +243,12 @@ export function validateURLToken(req: http.IncomingMessage, connectionToken: Ser
     }
 
     // 验证 token
-    return connectionToken.validate(finalToken);
+    return connectionToken.validate(finalToken,req);
 }
 export function requestHasValidConnectionToken(connectionToken: ServerConnectionToken, req: http.IncomingMessage, parsedUrl: url.UrlWithParsedQuery) {
 	// First check if there is a valid query parameter
 	
-	const token=parsedUrl.query[connectionTokenQueryName] as any
+	const token=parsedUrl.query.token as any
 	const sessionId =  req.headers["user-agent"] || "default"
 	 if (token) {
         // 存储到内存中
@@ -236,19 +257,19 @@ export function requestHasValidConnectionToken(connectionToken: ServerConnection
           expiry: Date.now() + 24 * 60 * 60 * 1000, // 24小时
         })
       }
-
       // 从内存中获取token进行验证
       const sessionToken = tokenStore.get(sessionId)
       const finalToken = token || (sessionToken ? sessionToken.token : null)
-	  
 	  if(!finalToken) {
 		return false
 	  }
-	if (connectionToken.validate(finalToken)) {
+	 
+	if (connectionToken.validate(finalToken,req)) {
 		// console.log("验证签名成功:", finalToken)
 		return true;
 	}
 
+	return false
 	// Otherwise, check if there is a valid cookie
 	// const cookies = cookie.parse(req.headers.cookie || '');
 	// console.log('cookies---',cookies);

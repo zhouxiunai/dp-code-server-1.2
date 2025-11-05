@@ -352,7 +352,7 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
 				let valid = false;
 				if (!validator) {
 					valid = true;
-				} else if (this._connectionToken.validate(msg2.signedData)) {
+				} else if (this._connectionToken.validate(msg2.signedData,null)) {
 					// web client
 					valid = true;
 				} else {
@@ -643,7 +643,9 @@ export interface IServerAPI {
 
 export async function createServer(address: string | net.AddressInfo | null, args: ServerParsedArgs, REMOTE_DATA_FOLDER: string): Promise<IServerAPI> {
 
+	
 	const connectionToken =await determineServerConnectionToken(args)
+	console.log('address----------------',address,connectionToken);
 
 	if (connectionToken instanceof ServerConnectionTokenParseError) {
 		console.warn(connectionToken.message);
