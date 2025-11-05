@@ -166,7 +166,7 @@ export function matchesSomeScheme(target: URI | string, ...schemes: string[]): b
 }
 
 export const connectionTokenCookieName = 'vscode-tkn';
-export const connectionTokenQueryName = 'tkn';
+export const connectionTokenQueryName = 'token';
 
 class RemoteAuthoritiesImpl {
 	private readonly _hosts: { [authority: string]: string | undefined } = Object.create(null);
