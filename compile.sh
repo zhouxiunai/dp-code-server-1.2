@@ -3,7 +3,7 @@ set -xeuo pipefail
  # @Author: zxnai zxnai@grgbanking.com
  # @Date: 2025-11-05 08:25:40
  # @LastEditors: zxnai zxnai@grgbanking.com
- # @LastEditTime: 2025-11-05 10:39:22
+ # @LastEditTime: 2025-11-05 13:35:43
  # @FilePath: /dp-code-server/compile.sh
  # @Description: 
  # 
@@ -28,6 +28,8 @@ main() {
 
   # 删除lib/vscode/node_modules目录
   rm -rf lib/vscode/node_modules/
+  # 删除lib/vscode/build/node_modules
+  rm -rf lib/vscode/build/node_modules/
 
   # 删除lock文件
   rm -rf package-lock.json
