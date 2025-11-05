@@ -35,7 +35,8 @@ import { RemoteAgentConnectionContext } from '../../platform/remote/common/remot
 import { ITelemetryService } from '../../platform/telemetry/common/telemetry.js';
 import { ExtensionHostConnection } from './extensionHostConnection.js';
 import { ManagementConnection } from './remoteExtensionManagement.js';
-import {determineServerConnectionToken, requestHasValidConnectionToken as  httpRequestHasValidConnectionToken, ServerConnectionToken, ServerConnectionTokenParseError, ServerConnectionTokenType } from './serverConnectionToken.js';
+// requestHasValidConnectionToken as  httpRequestHasValidConnectionToken,
+import {determineServerConnectionToken,  ServerConnectionToken, ServerConnectionTokenParseError, ServerConnectionTokenType } from './serverConnectionToken.js';
 import {validateURLToken as httpValidateURLToken} from './serverConnectionToken.js';
 import { IServerEnvironmentService, ServerParsedArgs } from './serverEnvironmentService.js';
 import { setupServerServices, SocketServer } from './serverServices.js';
