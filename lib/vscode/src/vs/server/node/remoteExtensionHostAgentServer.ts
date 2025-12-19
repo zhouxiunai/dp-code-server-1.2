@@ -143,10 +143,10 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
 			res.writeHead(200);
 			return void res.end('OK');
 		}
-   // 先验证 URL token
-    if (!httpValidateURLToken(req, this._connectionToken)) {
-        return serveError(req, res, 403, `Forbidden: Invalid URL token`);
-    }
+//    // 先验证 URL token
+//     if (!httpValidateURLToken(req, this._connectionToken)) {
+//         return serveError(req, res, 403, `Forbidden: Invalid URL token`);
+//     }
 
 		// if (!httpRequestHasValidConnectionToken(this._connectionToken, req, parsedUrl)) {
 		// 	// invalid connection token
@@ -353,10 +353,12 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
 				let valid = false;
 				if (!validator) {
 					valid = true;
-				} else if (this._connectionToken.validate(msg2.signedData,null)) {
-					// web client
-					valid = true;
-				} else {
+				} 
+				// else if (this._connectionToken.validate(msg2.signedData,null)) {
+				// 	// web client
+				// 	valid = true;
+				// } 
+				else {
 					try {
 						valid = validator.validate(msg2.signedData) === 'ok';
 					} catch (e) {

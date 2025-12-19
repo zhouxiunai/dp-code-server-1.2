@@ -212,6 +212,7 @@ export async function determineServerConnectionToken(args: ServerParsedArgs): Pr
     
     return parseServerConnectionToken(args, readOrGenerateConnectionToken);
 }
+//核心处理token认证
 export function validateURLToken(req: http.IncomingMessage, connectionToken: ServerConnectionToken): boolean {
     if (!req.url) {
         console.log("❌ 没有 URL");
