@@ -2,6 +2,7 @@ import { field, logger } from "@coder/logger"
 import * as express from "express"
 import * as http from "http"
 import * as net from "net"
+import * as jwt from "jsonwebtoken"
 import qs from "qs"
 import { Disposable } from "../common/emitter"
 import { CookieKeys, HttpCode, HttpError } from "../common/http"
@@ -118,7 +119,8 @@ export const authenticated = async (req: express.Request): Promise<boolean> => {
     case AuthType.None: {
       return true
     }
-    case AuthType.Password: {
+    case AuthType.Password:
+     {
       // The password is stored in the cookie after being hashed.
       const hashedPasswordFromArgs = req.args["hashed-password"]
       const passwordMethod = getPasswordMethod(hashedPasswordFromArgs)
@@ -130,6 +132,23 @@ export const authenticated = async (req: express.Request): Promise<boolean> => {
       }
 
       return await isCookieValid(isCookieValidArgs)
+    }
+    case AuthType.Token: {
+      const token = sanitizeString(req.cookies[CookieKeys.Session])
+      const secret = req.args.secret || ""
+
+      try {
+        const decoded = jwt.verify(token, secret) as jwt.JwtPayload
+        if (decoded.iat) {
+          const now = Math.floor(Date.now() / 1000)
+          if (now - decoded.iat > 600) {
+            return false
+          }
+        }
+        return true
+      } catch (error) {
+        return false
+      }
     }
     default: {
       throw new Error(`Unsupported auth type ${req.args.auth}`)

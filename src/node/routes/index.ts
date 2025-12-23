@@ -5,16 +5,16 @@ import { promises as fs } from "fs"
 import * as path from "path"
 import * as tls from "tls"
 import { Disposable } from "../../common/emitter"
-import { HttpCode, HttpError } from "../../common/http"
+import { CookieKeys, HttpCode, HttpError } from "../../common/http"
 import { plural } from "../../common/util"
 import { App } from "../app"
 import { AuthType, DefaultedArgs } from "../cli"
 import { commit, rootPath } from "../constants"
 import { Heart } from "../heart"
-import { redirect } from "../http"
+import { getCookieOptions, redirect } from "../http"
 import { CoderSettings, SettingsProvider } from "../settings"
 import { UpdateProvider } from "../update"
-import { getMediaMime, paths } from "../util"
+import { getMediaMime, getPasswordMethod, handlePasswordValidation, paths, sanitizeString } from "../util"
 import type { WebsocketRequest } from "../wsRouter"
 import * as domainProxy from "./domainProxy"
 import { errorHandler, wsErrorHandler } from "./errors"
@@ -24,6 +24,7 @@ import * as logout from "./logout"
 import * as pathProxy from "./pathProxy"
 import * as update from "./update"
 import * as vscode from "./vscode"
+const jwt = require("jsonwebtoken")
 
 /**
  * Register all routes and middleware.
@@ -78,6 +79,27 @@ export const register = async (app: App, args: DefaultedArgs): Promise<Disposabl
 
   app.router.use(common)
   app.wsRouter.use(common)
+
+  app.router.use(async (req, res, next) => {
+    if (req.args.auth === AuthType.Token && typeof req.query.token === "string") {
+      const token = sanitizeString(req.query.token)
+      const secret = req.args.secret || ""
+
+      try {
+        const decoded = jwt.verify(token, secret) as import("jsonwebtoken").JwtPayload
+        if (decoded.iat) {
+          const now = Math.floor(Date.now() / 1000)
+          if (now - decoded.iat <= 600) {
+            res.cookie(CookieKeys.Session, token, getCookieOptions(req))
+            req.cookies[CookieKeys.Session] = token
+          }
+        }
+      } catch (error) {
+        // Token is invalid, do nothing
+      }
+    }
+    next()
+  })
 
   app.router.use(/.*/, async (req, res, next) => {
     // If we're handling TLS ensure all requests are redirected to HTTPS.
@@ -148,7 +170,7 @@ export const register = async (app: App, args: DefaultedArgs): Promise<Disposabl
   app.router.use("/healthz", health.router)
   app.wsRouter.use("/healthz", health.wsRouter.router)
 
-  if (args.auth === AuthType.Password) {
+  if (args.auth === AuthType.Password || args.auth === AuthType.Token) {
     app.router.use("/login", login.router)
     app.router.use("/logout", logout.router)
   } else {

@@ -7,6 +7,7 @@
   "LOGIN_USING_HASHED_PASSWORD": "Password was set from $HASHED_PASSWORD.",
   "SUBMIT": "SUBMIT",
   "PASSWORD_PLACEHOLDER": "PASSWORD",
+  "TOKEN_PLACEHOLDER": "TOKEN",
   "LOGIN_RATE_LIMIT": "Login rate limited!",
   "MISS_PASSWORD": "Missing password",
   "INCORRECT_PASSWORD": "Incorrect password"

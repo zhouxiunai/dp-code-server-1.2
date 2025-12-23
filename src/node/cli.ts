@@ -12,6 +12,7 @@ export enum Feature {
 
 export enum AuthType {
   Password = "password",
+  Token = "token",
   None = "none",
 }
 
@@ -68,6 +69,7 @@ export interface UserProvidedArgs extends UserProvidedCodeArgs {
   config?: string
   auth?: AuthType
   password?: string
+  secret?: string
   "hashed-password"?: string
   cert?: OptionalString
   "cert-host"?: string
@@ -144,6 +146,10 @@ export const options: Options<Required<UserProvidedArgs>> = {
   password: {
     type: "string",
     description: "The password for password authentication (can only be passed in via $PASSWORD or the config file).",
+  },
+  secret: {
+    type: "string",
+    description: "The secret for token authentication (can only be passed in via $SECRET or the config file).",
   },
   "hashed-password": {
     type: "string",
@@ -479,6 +485,7 @@ export const redactArgs = (args: UserProvidedArgs): UserProvidedArgs => {
   return {
     ...args,
     password: args.password ? "<redacted>" : undefined,
+    secret: args.secret ? "<redacted>" : undefined,
     "hashed-password": args["hashed-password"] ? "<redacted>" : undefined,
     "github-auth": args["github-auth"] ? "<redacted>" : undefined,
   }
@@ -490,6 +497,7 @@ export const redactArgs = (args: UserProvidedArgs): UserProvidedArgs => {
  * values and what the user actually provided on the command line.
  */
 export interface DefaultedArgs extends ConfigArgs {
+  token?: string
   auth: AuthType
   cert?: {
     value: string
@@ -569,7 +577,7 @@ export async function setDefaults(cliArgs: UserProvidedArgs, configArgs?: Config
 
   // Default to using a password.
   if (!args.auth) {
-    args.auth = AuthType.Password
+    args.auth = AuthType.Token
   }
 
   const addr = bindAddrFromAllSources(configArgs || {}, cliArgs)
@@ -611,10 +619,18 @@ export async function setDefaults(cliArgs: UserProvidedArgs, configArgs?: Config
     args["github-auth"] = process.env.GITHUB_TOKEN
   }
 
+  if (process.env.SECRET) {
+    args.secret = process.env.SECRET
+  }
+  if (args.secret) {
+    ;(args as any).token = args.secret
+  }
+
   // Ensure they're not readable by child processes.
   delete process.env.PASSWORD
   delete process.env.HASHED_PASSWORD
   delete process.env.GITHUB_TOKEN
+  delete process.env.SECRET
 
   // Filter duplicate proxy domains and remove any leading `*.`.
   const proxyDomains = new Set((args["proxy-domain"] || []).map((d) => d.replace(/^\*\./, "")))

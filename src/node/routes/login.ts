@@ -3,6 +3,7 @@ import { promises as fs } from "fs"
 import { RateLimiter as Limiter } from "limiter"
 import * as path from "path"
 import { CookieKeys } from "../../common/http"
+import { AuthType } from "../cli"
 import { rootPath } from "../constants"
 import { authenticated, getCookieOptions, redirect, replaceTemplates } from "../http"
 import i18n from "../i18n"
@@ -39,7 +40,12 @@ const getRoot = async (req: Request, error?: Error): Promise<string> => {
     passwordMsg = i18n.t("LOGIN_USING_ENV_PASSWORD")
   } else if (req.args.usingEnvHashedPassword) {
     passwordMsg = i18n.t("LOGIN_USING_HASHED_PASSWORD")
+  } else if (req.args.auth === AuthType.Token) {
+    passwordMsg = ""
   }
+
+  const passwordPlaceholder =
+    req.args.auth === AuthType.Token ? i18n.t("TOKEN_PLACEHOLDER") : i18n.t("PASSWORD_PLACEHOLDER")
 
   return replaceTemplates(
     req,
@@ -48,7 +54,7 @@ const getRoot = async (req: Request, error?: Error): Promise<string> => {
       .replace(/{{WELCOME_TEXT}}/g, welcomeText)
       .replace(/{{PASSWORD_MSG}}/g, passwordMsg)
       .replace(/{{I18N_LOGIN_BELOW}}/g, i18n.t("LOGIN_BELOW"))
-      .replace(/{{I18N_PASSWORD_PLACEHOLDER}}/g, i18n.t("PASSWORD_PLACEHOLDER"))
+      .replace(/{{I18N_PASSWORD_PLACEHOLDER}}/g, passwordPlaceholder)
       .replace(/{{I18N_SUBMIT}}/g, i18n.t("SUBMIT"))
       .replace(/{{ERROR}}/, error ? `<div class="error">${escapeHtml(error.message)}</div>` : ""),
   )
@@ -67,6 +73,7 @@ router.use(async (req, res, next) => {
 })
 
 router.get("/", async (req, res) => {
+  console.log(`[Login Page] Current auth type: ${req.args.auth}`)
   res.send(await getRoot(req))
 })
 
