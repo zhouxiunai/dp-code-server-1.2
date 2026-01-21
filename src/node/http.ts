@@ -8,9 +8,10 @@ import { Disposable } from "../common/emitter"
 import { CookieKeys, HttpCode, HttpError } from "../common/http"
 import { normalize } from "../common/util"
 import { AuthType, DefaultedArgs } from "./cli"
-import { version as codeServerVersion } from "./constants"
+import { version as codeServerVersion, TOKEN_EXPIRATION_TIME, TOKEN_RENEWAL_THRESHOLD } from "./constants"
 import { Heart } from "./heart"
 import { CoderSettings, SettingsProvider } from "./settings"
+import { SocketProxyProvider } from "./socket"
 import { UpdateProvider } from "./update"
 import {
   getPasswordMethod,
@@ -99,10 +100,10 @@ export const proxyEnabled = (req: express.Request): boolean => {
  */
 export const ensureAuthenticated = async (
   req: express.Request,
-  _?: express.Response,
+  res?: express.Response,
   next?: express.NextFunction,
 ): Promise<void> => {
-  const isAuthenticated = await authenticated(req)
+  const isAuthenticated = await authenticated(req, res)
   if (!isAuthenticated) {
     throw new HttpError("Unauthorized", HttpCode.Unauthorized)
   }
@@ -114,7 +115,7 @@ export const ensureAuthenticated = async (
 /**
  * Return true if authenticated via cookies.
  */
-export const authenticated = async (req: express.Request): Promise<boolean> => {
+export const authenticated = async (req: express.Request, res?: express.Response): Promise<boolean> => {
   switch (req.args.auth) {
     case AuthType.None: {
       return true
@@ -138,11 +139,31 @@ export const authenticated = async (req: express.Request): Promise<boolean> => {
       const secret = req.args.secret || ""
 
       try {
-        const decoded = jwt.verify(token, secret) as jwt.JwtPayload
+        // 首先检查是否有续期后的新 token
+        const renewedToken = SocketProxyProvider.getRenewedToken(token)
+        const actualToken = renewedToken || token
+        
+        const decoded = jwt.verify(actualToken, secret) as jwt.JwtPayload
         if (decoded.iat) {
           const now = Math.floor(Date.now() / 1000)
-          if (now - decoded.iat > 600) {
+          const tokenAge = now - decoded.iat
+          
+          // Token 已过期
+          if (tokenAge > TOKEN_EXPIRATION_TIME) {
             return false
+          }
+          
+          // 如果使用的是续期后的新 token，则更新 cookie
+          if (renewedToken && res) {
+            res.cookie(CookieKeys.Session, renewedToken, getCookieOptions(req))
+            req.cookies[CookieKeys.Session] = renewedToken
+            logger.debug("Token exchanged: old token accepted and new token issued")
+          }
+          // Token 即将过期，重新颁发新 token
+          else if (tokenAge > TOKEN_RENEWAL_THRESHOLD && res) {
+            const newToken = jwt.sign({}, secret)
+            res.cookie(CookieKeys.Session, newToken, getCookieOptions(req))
+            logger.debug("Token renewed due to approaching expiration")
           }
         }
         return true

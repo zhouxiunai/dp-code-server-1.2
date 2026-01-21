@@ -9,7 +9,7 @@ import { CookieKeys, HttpCode, HttpError } from "../../common/http"
 import { plural } from "../../common/util"
 import { App } from "../app"
 import { AuthType, DefaultedArgs } from "../cli"
-import { commit, rootPath } from "../constants"
+import { commit, rootPath, TOKEN_EXPIRATION_TIME, TOKEN_RENEWAL_THRESHOLD } from "../constants"
 import { Heart } from "../heart"
 import { getCookieOptions, redirect } from "../http"
 import { CoderSettings, SettingsProvider } from "../settings"
@@ -80,6 +80,34 @@ export const register = async (app: App, args: DefaultedArgs): Promise<Disposabl
   app.router.use(common)
   app.wsRouter.use(common)
 
+  // WebSocket Token 续期中间件
+  // 在每次 WebSocket 升级请求时检查并续期即将过期的 token
+  app.wsRouter.use(async (req, res, next) => {
+    if (req.args.auth === AuthType.Token) {
+      const token = sanitizeString(req.cookies[CookieKeys.Session])
+      const secret = req.args.secret || ""
+
+      try {
+        const decoded = jwt.verify(token, secret) as import("jsonwebtoken").JwtPayload
+        if (decoded.iat) {
+          const now = Math.floor(Date.now() / 1000)
+          const tokenAge = now - decoded.iat
+          
+          // Token 即将过期，重新颁发新 token
+          if (tokenAge > TOKEN_RENEWAL_THRESHOLD && tokenAge <= TOKEN_EXPIRATION_TIME) {
+            const newToken = jwt.sign({}, secret)
+            res.cookie(CookieKeys.Session, newToken, getCookieOptions(req))
+            req.cookies[CookieKeys.Session] = newToken
+            logger.debug("WebSocket: Token renewed due to approaching expiration")
+          }
+        }
+      } catch (error) {
+        // Token 验证失败，不做处理，让后续的认证中间件处理
+      }
+    }
+    next()
+  })
+
   app.router.use(async (req, res, next) => {
     if (req.args.auth === AuthType.Token && typeof req.query.token === "string") {
       const token = sanitizeString(req.query.token)
@@ -89,9 +117,11 @@ export const register = async (app: App, args: DefaultedArgs): Promise<Disposabl
         const decoded = jwt.verify(token, secret) as import("jsonwebtoken").JwtPayload
         if (decoded.iat) {
           const now = Math.floor(Date.now() / 1000)
-          if (now - decoded.iat <= 600) {
-            res.cookie(CookieKeys.Session, token, getCookieOptions(req))
-            req.cookies[CookieKeys.Session] = token
+          if (now - decoded.iat <= (60 * 5) ) {
+            // 颁发新的 token 而不是直接使用 URL 中的 token
+            const newToken = jwt.sign({}, secret)
+            res.cookie(CookieKeys.Session, newToken, getCookieOptions(req))
+            req.cookies[CookieKeys.Session] = newToken
           }
         }
       } catch (error) {

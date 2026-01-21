@@ -243,8 +243,8 @@ router.all(/.*/, ensureAuthenticated, ensureVSCodeLoaded, async (req, res) => {
 })
 
 const socketProxyProvider = new SocketProxyProvider()
-wsRouter.ws(/.*/, ensureOrigin, ensureAuthenticated, ensureVSCodeLoaded, async (req: WebsocketRequest) => {
-  const wrappedSocket = await socketProxyProvider.createProxy(req.ws)
+wsRouter.ws(/.*/, ensureOrigin, ensureAuthenticated, ensureVSCodeLoaded, async (req: WebsocketRequest, res) => {
+  const wrappedSocket = await socketProxyProvider.createProxy(req.ws, req, res)
   // This should actually accept a duplex stream but it seems Code has not
   // been updated to match the Node 16 types so cast for now.  There does not
   // appear to be any code specific to sockets so this should be fine.
